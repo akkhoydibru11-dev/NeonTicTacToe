@@ -1,0 +1,776 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Gamer Tic-Tac-Toe V2</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  background: #0b0c10;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 2rem;
+  letter-spacing: 3px;
+  color: #66fcf1;
+  text-shadow: 0 0 10px #45a29e, 0 0 20px #45a29e;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.section-title {
+  color: #66fcf1;
+  font-size: .75rem;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.mode-selector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mode-btn {
+  background: #1f2833;
+  color: #c5c6c7;
+  border: 2px solid #45a29e;
+  padding: 9px 13px;
+  font-family: inherit;
+  font-size: .75rem;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.mode-btn.active,
+.mode-btn:hover {
+  background: #45a29e;
+  color: #0b0c10;
+  box-shadow: 0 0 12px #66fcf1;
+}
+
+.scoreboard {
+  display: flex;
+  gap: 20px;
+  background: #1f2833;
+  padding: 12px 22px;
+  border-radius: 10px;
+  border: 1px solid #45a29e;
+  margin-bottom: 20px;
+}
+
+.score-box {
+  text-align: center;
+  min-width: 65px;
+}
+
+.score-title {
+  font-size: .7rem;
+  color: #c5c6c7;
+  margin-bottom: 5px;
+}
+
+.score-val {
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+#score-x { color: #ff2a6d; text-shadow: 0 0 8px #ff2a6d; }
+#score-draw { color: #f9c80e; }
+#score-o { color: #05d9e8; text-shadow: 0 0 8px #05d9e8; }
+
+#status {
+  font-size: .95rem;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #66fcf1;
+  text-align: center;
+  min-height: 28px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, min(26vw, 105px));
+  grid-template-rows: repeat(3, min(26vw, 105px));
+  gap: 12px;
+  background: #1f2833;
+  padding: 15px;
+  border-radius: 15px;
+  box-shadow: 0 0 25px rgba(0,0,0,.8),
+              inset 0 0 10px rgba(102,252,241,.2);
+}
+
+.cell {
+  width: min(26vw, 105px);
+  height: min(26vw, 105px);
+  background: #0b0c10;
+  border: 2px solid #45a29e;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: .2s;
+  user-select: none;
+}
+
+.cell:hover:empty {
+  background: #161b22;
+  box-shadow: 0 0 12px #66fcf1;
+  transform: scale(1.03);
+}
+
+.cell.x {
+  color: #ff2a6d;
+  text-shadow: 0 0 15px #ff2a6d, 0 0 30px #ff2a6d;
+  border-color: #ff2a6d;
+}
+
+.cell.o {
+  color: #05d9e8;
+  text-shadow: 0 0 15px #05d9e8, 0 0 30px #05d9e8;
+  border-color: #05d9e8;
+}
+
+.cell.win {
+  background: rgba(102,252,241,.2);
+  animation: pulse .8s infinite alternate;
+}
+
+@keyframes pulse {
+  to { transform: scale(1.06); }
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.action-btn {
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: .75rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.reset-btn {
+  background: #ff2a6d;
+  color: white;
+  box-shadow: 0 0 12px rgba(255,42,109,.5);
+}
+
+.reset-btn:hover {
+  background: #d91e5b;
+  box-shadow: 0 0 20px #ff2a6d;
+}
+
+.clear-score-btn {
+  background: transparent;
+  color: #c5c6c7;
+  border: 2px solid #c5c6c7;
+}
+
+.clear-score-btn:hover {
+  background: #c5c6c7;
+  color: #0b0c10;
+}
+
+.footer {
+  margin-top: 25px;
+  color: #65717c;
+  font-size: .65rem;
+  text-align: center;
+}
+
+@media(max-width:400px) {
+  h1 { font-size: 1.6rem; }
+  .scoreboard { gap: 10px; padding: 12px; }
+  .cell { font-size: 2.5rem; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>TIC-TAC-TOE</h1>
+
+<p class="section-title">GAME MODE</p>
+
+<div class="mode-selector">
+  <button class="mode-btn active" id="pvc-btn"
+  onclick="setMode('pvc')">VS COMPUTER</button>
+
+  <button class="mode-btn" id="pvp-btn"
+  onclick="setMode('pvp')">2 PLAYERS</button>
+</div>
+
+<div id="difficulty-area">
+
+  <p class="section-title">AI DIFFICULTY</p>
+
+  <div class="mode-selector" id="difficulty-selector">
+    <button class="mode-btn active"
+    onclick="setDifficulty('easy',this)">EASY</button>
+
+    <button class="mode-btn"
+    onclick="setDifficulty('medium',this)">MEDIUM</button>
+
+    <button class="mode-btn"
+    onclick="setDifficulty('impossible',this)">IMPOSSIBLE</button>
+  </div>
+
+</div>
+
+<div class="scoreboard">
+
+  <div class="score-box">
+    <div class="score-title" id="label-x">YOU (X)</div>
+    <div class="score-val" id="score-x">0</div>
+  </div>
+
+  <div class="score-box">
+    <div class="score-title">DRAW</div>
+    <div class="score-val" id="score-draw">0</div>
+  </div>
+
+  <div class="score-box">
+    <div class="score-title" id="label-o">AI (O)</div>
+    <div class="score-val" id="score-o">0</div>
+  </div>
+
+</div>
+
+<div id="status">তোমার চাল (X)</div>
+
+<div class="board" id="board">
+
+  <div class="cell" data-index="0"></div>
+  <div class="cell" data-index="1"></div>
+  <div class="cell" data-index="2"></div>
+  <div class="cell" data-index="3"></div>
+  <div class="cell" data-index="4"></div>
+  <div class="cell" data-index="5"></div>
+  <div class="cell" data-index="6"></div>
+  <div class="cell" data-index="7"></div>
+  <div class="cell" data-index="8"></div>
+
+</div>
+
+<div class="controls">
+
+  <button class="action-btn reset-btn"
+  onclick="resetBoard()">NEXT ROUND</button>
+
+  <button class="action-btn clear-score-btn"
+  onclick="resetAll()">RESET SCORE</button>
+
+</div>
+
+<div class="footer">
+  NEON GAMER • TIC-TAC-TOE V2
+</div>
+
+<script>
+
+// GAME VARIABLES
+
+const cells = document.querySelectorAll('.cell');
+const statusText = document.getElementById('status');
+
+let currentPlayer = 'X';
+
+let gameState = [
+  "","","",
+  "","","",
+  "","",""
+];
+
+let gameActive = true;
+let gameMode = 'pvc';
+let difficulty = 'easy';
+let isComputerThinking = false;
+
+let aiTimer = null;
+
+let scores = {
+  X: 0,
+  O: 0,
+  draw: 0
+};
+
+// WINNING CONDITIONS
+
+const winningConditions = [
+  [0,1,2],
+  [3,4,5],
+  [6,7,8],
+  [0,3,6],
+  [1,4,7],
+  [2,5,8],
+  [0,4,8],
+  [2,4,6]
+];
+
+// GAME MODE
+
+function setMode(mode) {
+
+  gameMode = mode;
+
+  document.getElementById('pvc-btn')
+  .classList.toggle('active', mode === 'pvc');
+
+  document.getElementById('pvp-btn')
+  .classList.toggle('active', mode === 'pvp');
+
+  document.getElementById('difficulty-area')
+  .style.display = mode === 'pvc' ? 'block' : 'none';
+
+  document.getElementById('label-x').textContent =
+  mode === 'pvc' ? 'YOU (X)' : 'PLAYER X';
+
+  document.getElementById('label-o').textContent =
+  mode === 'pvc' ? 'AI (O)' : 'PLAYER O';
+
+  resetAll();
+}
+
+// DIFFICULTY
+
+function setDifficulty(level, btn) {
+
+  difficulty = level;
+
+  document.querySelectorAll(
+    '#difficulty-selector .mode-btn'
+  ).forEach(b => b.classList.remove('active'));
+
+  btn.classList.add('active');
+
+  resetBoard();
+}
+
+// CELL CLICK
+
+cells.forEach(cell => {
+  cell.addEventListener('click', handleCellClick);
+});
+
+function handleCellClick(e) {
+
+  const index = Number(e.target.dataset.index);
+
+  if (
+    !gameActive ||
+    gameState[index] !== '' ||
+    isComputerThinking
+  ) return;
+
+  makeMove(index, currentPlayer);
+
+  if (
+    gameActive &&
+    gameMode === 'pvc' &&
+    currentPlayer === 'O'
+  ) {
+
+    isComputerThinking = true;
+    statusText.textContent = "AI ভাবছে...";
+
+    aiTimer = setTimeout(() => {
+
+      computerMove();
+
+      isComputerThinking = false;
+      aiTimer = null;
+
+    }, 450);
+  }
+}
+
+// MAKE MOVE
+
+function makeMove(index, player) {
+
+  if (!gameActive || gameState[index] !== '') return;
+
+  gameState[index] = player;
+
+  cells[index].textContent = player;
+  cells[index].classList.add(player.toLowerCase());
+
+  checkResult();
+}
+
+// COMPUTER AI
+
+function computerMove() {
+
+  if (!gameActive) return;
+
+  let move = null;
+
+  if (difficulty === 'easy') {
+
+    move = randomMove();
+
+  }
+
+  else if (difficulty === 'medium') {
+
+    move = findBestMove('O');
+
+    if (move === null) {
+      move = findBestMove('X');
+    }
+
+    if (move === null) {
+      move = randomMove();
+    }
+
+  }
+
+  else if (difficulty === 'impossible') {
+
+    move = getBestAIMove();
+
+  }
+
+  if (move !== null) {
+    makeMove(move, 'O');
+  }
+}
+
+// RANDOM MOVE
+
+function randomMove() {
+
+  const empty = gameState
+  .map((v,i) => v === '' ? i : null)
+  .filter(v => v !== null);
+
+  if (!empty.length) return null;
+
+  return empty[
+    Math.floor(Math.random() * empty.length)
+  ];
+}
+
+// FIND WINNING / BLOCKING MOVE
+
+function findBestMove(player) {
+
+  for (const condition of winningConditions) {
+
+    const [a,b,c] = condition;
+
+    const values = [
+      gameState[a],
+      gameState[b],
+      gameState[c]
+    ];
+
+    if (
+      values.filter(v => v === player).length === 2 &&
+      values.includes('')
+    ) {
+
+      if (gameState[a] === '') return a;
+      if (gameState[b] === '') return b;
+      if (gameState[c] === '') return c;
+
+    }
+  }
+
+  return null;
+}
+
+// IMPOSSIBLE AI - MINIMAX
+
+function getBestAIMove() {
+
+  let bestScore = -Infinity;
+  let bestMove = null;
+
+  for (let i = 0; i < 9; i++) {
+
+    if (gameState[i] === '') {
+
+      gameState[i] = 'O';
+
+      const score = minimax(gameState, 0, false);
+
+      gameState[i] = '';
+
+      if (score > bestScore) {
+
+        bestScore = score;
+        bestMove = i;
+
+      }
+    }
+  }
+
+  return bestMove;
+}
+
+// MINIMAX ALGORITHM
+
+function minimax(board, depth, isMaximizing) {
+
+  const result = getWinner(board);
+
+  if (result === 'O') return 10 - depth;
+  if (result === 'X') return depth - 10;
+  if (result === 'draw') return 0;
+
+  if (isMaximizing) {
+
+    let bestScore = -Infinity;
+
+    for (let i = 0; i < 9; i++) {
+
+      if (board[i] === '') {
+
+        board[i] = 'O';
+
+        const score = minimax(
+          board,
+          depth + 1,
+          false
+        );
+
+        board[i] = '';
+
+        bestScore = Math.max(score, bestScore);
+
+      }
+    }
+
+    return bestScore;
+
+  } else {
+
+    let bestScore = Infinity;
+
+    for (let i = 0; i < 9; i++) {
+
+      if (board[i] === '') {
+
+        board[i] = 'X';
+
+        const score = minimax(
+          board,
+          depth + 1,
+          true
+        );
+
+        board[i] = '';
+
+        bestScore = Math.min(score, bestScore);
+
+      }
+    }
+
+    return bestScore;
+  }
+}
+
+// CHECK WINNER
+
+function getWinner(board) {
+
+  for (const [a,b,c] of winningConditions) {
+
+    if (
+      board[a] &&
+      board[a] === board[b] &&
+      board[a] === board[c]
+    ) {
+
+      return board[a];
+
+    }
+  }
+
+  if (!board.includes('')) return 'draw';
+
+  return null;
+}
+
+// CHECK GAME RESULT
+
+function checkResult() {
+
+  for (const condition of winningConditions) {
+
+    const [a,b,c] = condition;
+
+    if (
+      gameState[a] &&
+      gameState[a] === gameState[b] &&
+      gameState[a] === gameState[c]
+    ) {
+
+      condition.forEach(index => {
+        cells[index].classList.add('win');
+      });
+
+      scores[currentPlayer]++;
+
+      updateScoreboard();
+
+      if (gameMode === 'pvc') {
+
+        statusText.textContent =
+        currentPlayer === 'X'
+        ? 'তুমি জিতেছো! 🎉'
+        : 'AI জিতেছে! 🤖';
+
+      } else {
+
+        statusText.textContent =
+        `PLAYER ${currentPlayer} জিতেছে! 🎉`;
+
+      }
+
+      statusText.style.color =
+      currentPlayer === 'X' ? '#ff2a6d' : '#05d9e8';
+
+      gameActive = false;
+
+      return;
+    }
+  }
+
+  // DRAW
+
+  if (!gameState.includes('')) {
+
+    scores.draw++;
+
+    updateScoreboard();
+
+    statusText.textContent = 'খেলা ড্র হয়েছে! 🤝';
+    statusText.style.color = '#f9c80e';
+
+    gameActive = false;
+
+    return;
+  }
+
+  // SWITCH PLAYER
+
+  currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+
+  statusText.style.color = '#66fcf1';
+
+  if (gameMode === 'pvc') {
+
+    statusText.textContent =
+    currentPlayer === 'X'
+    ? 'তোমার চাল (X)'
+    : 'AI-এর চাল (O)';
+
+  } else {
+
+    statusText.textContent =
+    `PLAYER ${currentPlayer}-এর চাল`;
+
+  }
+}
+
+// SCOREBOARD
+
+function updateScoreboard() {
+
+  document.getElementById('score-x').textContent = scores.X;
+
+  document.getElementById('score-o').textContent = scores.O;
+
+  document.getElementById('score-draw').textContent = scores.draw;
+
+}
+
+// NEXT ROUND
+
+function resetBoard() {
+
+  clearTimeout(aiTimer);
+  aiTimer = null;
+
+  gameState = [
+    "","","",
+    "","","",
+    "","",""
+  ];
+
+  currentPlayer = 'X';
+  gameActive = true;
+  isComputerThinking = false;
+
+  cells.forEach(cell => {
+
+    cell.textContent = '';
+    cell.className = 'cell';
+
+  });
+
+  statusText.textContent =
+  gameMode === 'pvc'
+  ? 'তোমার চাল (X)'
+  : 'PLAYER X-এর চাল';
+
+  statusText.style.color = '#66fcf1';
+}
+
+// RESET SCORE
+
+function resetAll() {
+
+  scores = {
+    X: 0,
+    O: 0,
+    draw: 0
+  };
+
+  updateScoreboard();
+  resetBoard();
+}
+
+</script>
+
+</body>
+</html>
+
